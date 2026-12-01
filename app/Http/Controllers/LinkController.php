@@ -21,5 +21,10 @@ class LinkController extends Controller
             while (Link::where('codigo', $codigo)->exists());
 
         }
+        public function redirecionar($codigo){
+            $Link::where('codigo', $codigo)->firstOrfail();
+            $Link->increment('cliques');
+            return redirect()->away();
+        }
     }
 
