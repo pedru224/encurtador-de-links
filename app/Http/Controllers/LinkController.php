@@ -8,23 +8,36 @@ use Illuminate\Support\Str;
 
 class LinkController extends Controller
 {
-    public function index(){
-        return 'pagina inicial';
+    public function index()
+    {
+        $links = Link::latest()->get();
+
+        return view('home', ['links' => $links]);
     }
 
-    public function store(Request $request){
+    public function store(Request $request)
+    {
         $request->validate(['url' => 'required|url']);
         $urlDigitada = $request->input('url');
 
         do {
-            $codigo = Str::random(6);}
-            while (Link::where('codigo', $codigo)->exists());
+            $codigo = Str::random(6);
+        } while (Link::where('codigo', $codigo)->exists());
 
-        }
-        public function redirecionar($codigo){
-            $Link::where('codigo', $codigo)->firstOrfail();
-            $Link->increment('cliques');
-            return redirect()->away();
-        }
+        Link::create([
+            'url_original' => $urlDigitada,
+            'codigo' => $codigo,
+        ]);
+
+        return redirect('/')->with('sucesso', 'Link criado!');
     }
 
+    public function redirecionar($codigo)
+    {
+        $link = Link::where('codigo', $codigo)->firstOrFail();
+
+        $link->increment('cliques');
+
+        return redirect()->away($link->url_original);
+    }
+}
